@@ -12,6 +12,7 @@ export interface SalePayment {
 export interface Sale {
     id: string;
     created_at: string;
+    sold_at: string;
     product_id: string;
     quantity: number;
     total_price: number;
@@ -31,6 +32,7 @@ export interface Sale {
 export interface DailySales {
     id: string;
     created_at: string;
+    sold_at?: string;
     product_id: string;
     quantity: number;
     unit_price: number;

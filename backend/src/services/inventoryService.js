@@ -85,6 +85,21 @@ const toIsoTimestamp = (input, fieldName) => {
   return date.toISOString();
 };
 
+const normalizeSaleTimestamp = (input) => {
+  const raw = String(input || '').trim();
+  const date = raw ? new Date(raw) : new Date();
+  if (Number.isNaN(date.getTime())) {
+    throw new HttpError(400, 'Sale date and time must be valid');
+  }
+
+  const fiveMinuteClockSkew = 5 * 60 * 1000;
+  if (date.getTime() > Date.now() + fiveMinuteClockSkew) {
+    throw new HttpError(400, 'Sale date and time cannot be in the future');
+  }
+
+  return date.toISOString();
+};
+
 const addHours = (isoString, hours) => {
   const base = new Date(isoString);
   return new Date(base.getTime() + (hours * 60 * 60 * 1000)).toISOString();
@@ -612,6 +627,7 @@ const normalizeSalePayload = ({ payload, product }) => {
     boxWeight,
     customerType: payload?.customer_type || null,
     invoiceId: hasValue(payload?.invoice_id) ? String(payload.invoice_id).trim() : null,
+    soldAt: normalizeSaleTimestamp(payload?.sold_at || payload?.soldAt || payload?.sale_datetime),
   };
 };
 
@@ -1106,6 +1122,7 @@ const recordDailySale = async ({ actor, payload }) => {
     boxWeight: normalized.boxWeight,
     status: 'completed',
     invoiceId: normalized.invoiceId,
+    soldAt: normalized.soldAt,
   });
 
   await insertAuditLog({
@@ -1128,6 +1145,7 @@ const recordDailySale = async ({ actor, payload }) => {
       total_price: normalized.totalPrice,
       payment_method: normalized.paymentMethod,
       payments: normalized.payments,
+      sold_at: normalized.soldAt,
     },
   });
 

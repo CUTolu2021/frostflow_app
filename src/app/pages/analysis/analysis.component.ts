@@ -143,10 +143,12 @@ export class AnalysisComponent implements OnInit {
 
     private getRangeForMonth(monthValue: string) {
         const [year, month] = monthValue.split('-').map(Number);
-        const start = `${year}-${String(month).padStart(2, '0')}-01T00:00:00`;
-        const lastDay = new Date(year, month, 0).getDate();
-        const end = `${year}-${String(month).padStart(2, '0')}-${lastDay}T23:59:59`;
-        return { start, end };
+        const start = new Date(year, month - 1, 1, 0, 0, 0, 0);
+        const end = new Date(year, month, 0, 23, 59, 59, 999);
+        return {
+            start: start.toISOString(),
+            end: end.toISOString(),
+        };
     }
 
     getHistoryDateRange() {
@@ -176,13 +178,14 @@ export class AnalysisComponent implements OnInit {
 
         filtered.forEach((row: Sale) => {
 
-            const id = row.invoice_id || `UNK-${new Date(row.created_at).getTime()}`;
+            const saleDate = row.sold_at || row.created_at;
+            const id = row.invoice_id || `UNK-${new Date(saleDate).getTime()}`;
 
             if (!grouped[id]) {
                 grouped[id] = {
                     invoice_id: id,
-                    raw_date: row.created_at,
-                    time: new Date(row.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+                    raw_date: saleDate,
+                    time: new Date(saleDate).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
                     staff_name: row.users?.name || 'Unknown',
                     total: 0,
                     payment_method: row.payment_method,

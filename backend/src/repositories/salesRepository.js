@@ -18,6 +18,7 @@ const createSale = async ({
   boxWeight,
   status,
   invoiceId,
+  soldAt,
   payments,
 }) => {
   const payload = {
@@ -33,6 +34,7 @@ const createSale = async ({
     box_weight: Number.isFinite(Number(boxWeight)) ? Number(boxWeight) : null,
     status: status || 'completed',
     invoice_id: invoiceId || null,
+    sold_at: soldAt,
   };
 
   const { data, error } = await salesTable().insert(payload).select('*').single();

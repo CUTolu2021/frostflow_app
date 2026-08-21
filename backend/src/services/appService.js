@@ -297,7 +297,7 @@ const getProductHistory = async ({ actor, organizationId, productId }) => {
     })),
     ...stockOut.map((item) => ({
       id: item.id,
-      date: item.created_at,
+      date: item.sold_at || item.created_at,
       type: 'OUT',
       quantity: item.quantity,
       unit: item.unit_type,

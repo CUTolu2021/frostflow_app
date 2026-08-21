@@ -107,6 +107,18 @@
                             </select>
                         </div>
 
+                        <div class="form-group">
+                            <label>Sale Date & Time</label>
+                            <input
+                                type="datetime-local"
+                                formControlName="sale_datetime"
+                                class="form-input"
+                            >
+                            <p class="field-hint">
+                                Use this when recording a sale later than when it actually happened.
+                            </p>
+                        </div>
+
                         <div class="form-group" *ngIf="isMixedPayment">
                             <label>Payment Breakdown</label>
                             <div class="mixed-payments">

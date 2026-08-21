@@ -108,6 +108,7 @@ Run in order:
 13. `backend/sql/013_decimal_precision.sql`
 14. `backend/sql/014_mixed_sale_payments.sql`
 15. `backend/sql/015_misc_expenses.sql`
+16. `backend/sql/016_sales_business_timestamp.sql`
 
 ## Run
 

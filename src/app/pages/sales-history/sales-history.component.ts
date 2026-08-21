@@ -25,7 +25,7 @@ export class SalesHistoryComponent implements OnInit {
   };
 
 
-  selectedDate: string = new Date().toISOString().split('T')[0];
+  selectedDate: string = this.toLocalDateInputValue();
 
 
   selectedInvoice: GroupedSale | null = null;
@@ -45,8 +45,7 @@ export class SalesHistoryComponent implements OnInit {
   async loadMyHistory() {
     if (!this.currentUser) return;
 
-    const start = `${this.selectedDate}T00:00:00.000Z`;
-    const end = `${this.selectedDate}T23:59:59.999Z`;
+    const { start, end } = this.getSelectedDateRange();
 
 
 
@@ -58,13 +57,14 @@ export class SalesHistoryComponent implements OnInit {
 
     const grouped: { [key: string]: GroupedSale } = {};
     mySales.forEach((row: Sale) => {
-      const id = row.invoice_id || `UNK-${new Date(row.created_at).getTime()}`;
+      const saleDate = row.sold_at || row.created_at;
+      const id = row.invoice_id || `UNK-${new Date(saleDate).getTime()}`;
       if (!grouped[id]) {
         grouped[id] = {
           invoice_id: id,
           staff_name: row.users?.name || 'Unknown',
-          time: new Date(row.created_at).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
-          raw_date: row.created_at,
+          time: new Date(saleDate).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+          raw_date: saleDate,
           total: 0,
           payment_method: row.payment_method,
           status: row.status || 'completed',
@@ -90,6 +90,21 @@ export class SalesHistoryComponent implements OnInit {
     });
 
     this.calculateFinancials();
+  }
+
+  private getSelectedDateRange(): { start: string; end: string } {
+    const [year, month, day] = this.selectedDate.split('-').map(Number);
+    const start = new Date(year, month - 1, day, 0, 0, 0, 0);
+    const end = new Date(year, month - 1, day, 23, 59, 59, 999);
+    return {
+      start: start.toISOString(),
+      end: end.toISOString(),
+    };
+  }
+
+  private toLocalDateInputValue(date = new Date()): string {
+    const pad = (value: number) => String(value).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
   }
 
   calculateFinancials() {

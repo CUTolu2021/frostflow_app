@@ -71,6 +71,7 @@ export class SalesDashboardComponent {
             unit_type: ['', Validators.required],
             total_price: [0, [Validators.required, Validators.min(0)]],
             payment_method: ['', Validators.required],
+            sale_datetime: [this.toLocalDateTimeInputValue(), Validators.required],
             recorded_by: [this.id, Validators.required],
         })
         this.setupFormListeners()
@@ -182,6 +183,26 @@ export class SalesDashboardComponent {
 
     getCurrentPriceUnitLabel(): string {
         return this.getUnitDisplay(this.dailySalesForm.get('unit_type')?.value || this.getBaseUnit(this.getSelectedProduct()));
+    }
+
+    private toLocalDateTimeInputValue(date = new Date()): string {
+        const pad = (value: number) => String(value).padStart(2, '0')
+        return [
+            date.getFullYear(),
+            pad(date.getMonth() + 1),
+            pad(date.getDate()),
+        ].join('-') + `T${pad(date.getHours())}:${pad(date.getMinutes())}`
+    }
+
+    private toSaleIsoTimestamp(value: string): string {
+        const saleDate = new Date(value)
+        if (Number.isNaN(saleDate.getTime())) {
+            throw new Error('Choose a valid sale date and time.')
+        }
+        if (saleDate.getTime() > Date.now() + (5 * 60 * 1000)) {
+            throw new Error('Sale date and time cannot be in the future.')
+        }
+        return saleDate.toISOString()
     }
 
     getStockUnitLabel(product: Product): string {
@@ -385,6 +406,7 @@ export class SalesDashboardComponent {
         return {
             ...raw,
             payment_method: paymentMethod,
+            sold_at: this.toSaleIsoTimestamp(String(raw.sale_datetime || '')),
             payments,
         }
     }
@@ -419,6 +441,7 @@ export class SalesDashboardComponent {
                 recorded_by: this.id,
                 unit_type: '',
                 total_price: 0,
+                sale_datetime: this.toLocalDateTimeInputValue(),
             })
             this.resetPaymentRows()
         } catch (error: unknown) {

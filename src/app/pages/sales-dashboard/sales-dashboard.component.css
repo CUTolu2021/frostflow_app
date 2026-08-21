@@ -210,6 +210,13 @@
     margin-bottom: 20px;
 }
 
+.field-hint {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.4;
+    margin: 6px 0 0;
+}
+
 .vertical-form .form-group {
     margin-bottom: 16px;
 }

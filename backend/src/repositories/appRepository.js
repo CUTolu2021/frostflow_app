@@ -167,8 +167,8 @@ const listProductUnits = async ({ organizationId }) => {
 
 const listSalesMetrics = async ({ organizationId, startDate, endDate }) => {
   let query = table('sales').select('quantity, total_price').eq('organization_id', organizationId);
-  if (startDate) query = query.gte('created_at', startDate);
-  if (endDate) query = query.lte('created_at', endDate);
+  if (startDate) query = query.gte('sold_at', startDate);
+  if (endDate) query = query.lte('sold_at', endDate);
   const { data, error } = await query;
   if (error) {
     throw new HttpError(500, 'Unable to fetch sales metrics');
@@ -305,7 +305,7 @@ const listRecentSales = async ({ organizationId, limit = 50 }) => {
   const { data, error } = await table('sales')
     .select('*, products!product_id(name), sale_payments(*)')
     .eq('organization_id', organizationId)
-    .order('created_at', { ascending: false })
+    .order('sold_at', { ascending: false })
     .limit(limit);
   if (error) {
     throw new HttpError(500, 'Unable to fetch recent sales');
@@ -329,9 +329,9 @@ const listSalesHistory = async ({ organizationId, startDate, endDate }) => {
   const { data, error } = await table('sales')
     .select('*, products!product_id(name), users!recorded_by(name), sale_payments(*)')
     .eq('organization_id', organizationId)
-    .gte('created_at', startDate)
-    .lte('created_at', endDate)
-    .order('created_at', { ascending: false });
+    .gte('sold_at', startDate)
+    .lte('sold_at', endDate)
+    .order('sold_at', { ascending: false });
 
   if (error) {
     throw new HttpError(500, 'Unable to fetch sales history');
