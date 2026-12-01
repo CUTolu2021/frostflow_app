@@ -3,6 +3,37 @@
 FrostFlow is a multi-tenant inventory, sales, and reconciliation system for retail and cold-room operations.
 Its core goal is simple: reduce shrinkage, improve accountability, and give operators a clean way to track stock, sales, expenses, and mismatches across organizations.
 
+[Read the project case study](https://www.toluomoniyi.com/work/frostflow)
+
+## Product walkthrough
+
+Screenshots from the running application, captured in July 2026.
+
+### Owner dashboard
+
+The owner sees stock value, recorded revenue, low-stock counts and recent staff activity.
+
+![FrostFlow owner dashboard with inventory and sales totals](docs/screenshots/owner-dashboard.png)
+
+### Inventory
+
+Products show their category, unit price, current quantity and stock status.
+
+![FrostFlow inventory with product quantities and stock status](docs/screenshots/inventory.png)
+
+### Sales and analytics
+
+Sales entry combines a product selector with a view of current stock. Analytics brings recorded revenue, quantities sold and inventory value together.
+
+![FrostFlow sales entry form alongside current stock levels](docs/screenshots/sales-entry.png)
+
+<details>
+<summary>View the analytics screen</summary>
+
+![FrostFlow analytics overview with revenue and inventory metrics](docs/screenshots/analytics.png)
+
+</details>
+
 ## Features
 
 - Multi-tenant organizations with role-based users: `superadmin`, `admin`, `manager`, `sales`
@@ -131,6 +162,25 @@ npm run start:api
 - `npm run bootstrap:password`
 - `npm run seed:dummy-users`
 - `npm run build`
+
+## Testing
+
+The Angular test runner uses Jasmine and Karma. With Chrome installed and the frontend environment files configured, run:
+
+```bash
+npm test -- --watch=false --browsers=ChromeHeadless
+npm run build
+```
+
+The reconciliation component spec currently checks component creation. Calculation coverage still needs cases for delivery matching, the tolerance boundary, missing staff receipts, decimal quantities, and repeating a reconciliation run.
+
+For a manual reconciliation check, use an isolated development organization and record the expected stock and session status before each step:
+
+1. In dual-control mode, enter matching owner and staff quantities for the same delivery session.
+2. Enter quantities just inside and just outside the configured tolerance.
+3. Leave one receipt missing and check the grace-period and escalation behavior.
+4. Repeat a reconciliation run and check that stock is credited only once.
+5. Repeat with fractional quantities and with a different organization's records to check precision and organization boundaries.
 
 ## API Highlights
 
